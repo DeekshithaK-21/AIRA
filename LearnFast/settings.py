@@ -114,7 +114,16 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+from django.contrib.auth import get_user_model
 
+User = get_user_model()
+
+if not User.objects.filter(username='admin').exists():
+    User.objects.create_superuser(
+        username='admin',
+        email='deekshitha11.kuna@gmail.com',
+        password='Divya@123'
+    )
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
