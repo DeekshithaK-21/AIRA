@@ -25,7 +25,7 @@ from .views import home
 urlpatterns = [
     path('', home, name='home'),
     path('admin/', admin.site.urls),
-
+    path('', include('users.urls')),
     path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
     # urls.py
     path('logout/', LogoutView.as_view(), name='logout'),
