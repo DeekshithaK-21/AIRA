@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="max-w-6xl mx-auto">
+<a
+href="{% url 'course_detail' course.id %}"
+class="back-btn mb-6">
+
+⬅ Back to Course
+
+</a>
+<h2 class="text-3xl font-bold mb-8">
+Manage Lessons – {{ course.title }}
+</h2>
+
+<div class="grid md:grid-cols-2 gap-8">
+
+<!-- ADD LESSON -->
+
+<div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl">
+
+<h3 class="text-xl font-semibold mb-6">
+Add New Lesson
+</h3>
+<p class="text-gray-400 mb-4">
+Lessons added: {{ lessons|length }} / {{ course.num_lessons }}
+</p>
+<form method="post" enctype="multipart/form-data" class="space-y-5">
+
+{% csrf_token %}
+
+<div>
+<label class="text-gray-400 text-sm">Lesson Title</label>
+{{ form.title }}
+</div>
+
+<div>
+<label class="text-gray-400 text-sm">Duration (minutes)</label>
+{{ form.duration }}
+</div>
+
+<div>
+<label class="text-gray-400 text-sm">Text Content</label>
+{{ form.text_content }}
+</div>
+
+<div>
+<label class="text-gray-400 text-sm">Upload PDF</label>
+{{ form.pdf_file }}
+</div>
+
+<button
+class="w-full bg-green-600 py-2 rounded-lg hover:bg-green-700">
+
+Add Lesson
+
+</button>
+
+</form>
+
+</div>
+
+
+<!-- EXISTING LESSONS -->
+
+<div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl">
+
+<h3 class="text-xl font-semibold mb-6">
+Existing Lessons
+</h3>
+
+<div class="space-y-4">
+
+{% for lesson in lessons %}
+
+<div class="border border-slate-800 p-4 rounded-xl flex justify-between items-center">
+
+<div>
+
+<strong>
+{{ lesson.title }}
+</strong>
+
+<p class="text-gray-400 text-sm">
+{{ lesson.duration }} minutes
+</p>
+
+</div>
+
+<a
+href="{% url 'edit_lesson' lesson.id %}"
+class="bg-indigo-600 px-3 py-1 rounded hover:bg-indigo-700">
+
+Edit
+
+</a>
+
+</div>
+
+{% empty %}
+
+<p class="text-gray-500">
+No lessons added yet.
+</p>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<style>
+
+input, textarea{
+width:100%;
+background:#020617;
+border:1px solid #334155;
+padding:10px;
+border-radius:8px;
+margin-top:4px;
+}
+
+</style>
+
+{% endblock %}

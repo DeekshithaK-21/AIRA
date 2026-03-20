@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="max-w-5xl mx-auto">
+
+<h2 class="text-3xl font-bold mb-6">
+Add Questions – {{ quiz.title }}
+</h2>
+
+<div class="flex gap-4 mb-6">
+<a href="{% url 'course_detail' quiz.course.id %}"
+class="bg-slate-700 px-5 py-2 rounded-lg hover:bg-slate-600">
+⬅ Back to Course
+</a>
+</div>
+
+<!-- ✅ Question Count -->
+<p class="text-gray-400 text-sm mb-4">
+{{ questions|length }} / {{ quiz.total_questions }} added
+</p>
+
+{% if limit_reached %}
+<div class="bg-green-500/20 border border-green-500 text-green-400 p-4 rounded mb-6 text-center">
+🎉 You have added all required questions. Quiz is ready!
+</div>
+{% endif %}
+
+<!-- 🔥 Dynamic Layout -->
+<div class="grid md:grid-cols-{% if not limit_reached %}2{% else %}1{% endif %} gap-8">
+
+<!-- ================= FORM ================= -->
+{% if not limit_reached %}
+
+<form method="post">
+{% csrf_token %}
+
+<div class="mb-4">
+<label class="block text-sm mb-2">Question</label>
+{{ form.text }}
+</div>
+
+<div class="mb-4">
+<label class="block text-sm mb-2">Option 1</label>
+{{ form.option1 }}
+</div>
+
+<div class="mb-4">
+<label class="block text-sm mb-2">Option 2</label>
+{{ form.option2 }}
+</div>
+
+<div class="mb-4">
+<label class="block text-sm mb-2">Option 3</label>
+{{ form.option3 }}
+</div>
+
+<div class="mb-4">
+<label class="block text-sm mb-2">Option 4</label>
+{{ form.option4 }}
+</div>
+
+<div class="mb-4">
+<label class="block text-sm mb-2">Correct Option</label>
+{{ form.correct_option }}
+</div>
+
+<div class="mb-4">
+<label class="block text-sm mb-2">Marks</label>
+{{ form.marks }}
+</div>
+
+<div class="mb-4">
+<label class="block text-sm mb-2">Difficulty</label>
+{{ form.difficulty }}
+</div>
+
+<div class="mb-6">
+<label class="block text-sm mb-2">Explanation</label>
+{{ form.explanation }}
+</div>
+
+<button type="submit"
+class="w-full bg-indigo-600 py-3 rounded-lg hover:bg-indigo-700">
+Add Question
+</button>
+
+</form>
+
+{% endif %}
+
+<!-- ================= QUESTIONS ================= -->
+
+<div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl">
+
+<h3 class="text-xl font-semibold mb-4">
+Added Questions
+</h3>
+
+<div class="space-y-4">
+
+{% for q in questions %}
+
+<div class="bg-slate-800 rounded-lg p-4">
+
+<div class="flex justify-between items-center">
+
+<p class="font-semibold cursor-pointer"
+onclick="toggleQuestion({{ q.question.id }})">
+{{ forloop.counter }}. {{ q.question.text }}
+</p>
+
+<!-- 🔥 ACTION BUTTONS -->
+<div class="flex gap-3">
+
+<a href="{% url 'edit_question' q.question.id %}"
+class="text-yellow-400 hover:text-yellow-500">
+Edit
+</a>
+
+<a href="{% url 'delete_question' q.question.id %}"
+onclick="return confirm('Delete this question?')"
+class="text-red-400 hover:text-red-600">
+Delete
+</a>
+
+</div>
+
+</div>
+
+<div id="q{{ q.question.id }}" class="hidden mt-4 text-gray-300 space-y-2">
+
+<p>A. {{ q.question.option1 }}</p>
+<p>B. {{ q.question.option2 }}</p>
+<p>C. {{ q.question.option3 }}</p>
+<p>D. {{ q.question.option4 }}</p>
+
+<p class="text-green-400 mt-2">
+Correct Answer: Option {{ q.question.correct_option }}
+</p>
+
+{% if q.question.explanation %}
+<p class="text-gray-400">
+Explanation: {{ q.question.explanation }}
+</p>
+{% endif %}
+
+</div>
+
+</div>
+
+{% empty %}
+
+<p class="text-gray-400">
+No questions added yet.
+</p>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<style>
+input, textarea, select{
+width:100%;
+background:#020617;
+border:1px solid #334155;
+padding:10px;
+border-radius:8px;
+margin-top:4px;
+}
+</style>
+
+<script>
+function toggleQuestion(id){
+    let el = document.getElementById("q"+id)
+    if(el){
+        el.classList.toggle("hidden")
+    }
+}
+</script>
+
+{% endblock %}

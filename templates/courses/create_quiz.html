@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="flex justify-center py-12">
+
+<div class="w-full max-w-xl bg-slate-900 border border-slate-800 p-10 rounded-2xl">
+<a
+href="{% url 'course_detail' course.id %}"
+class="back-btn mb-6">
+
+⬅ Back to Course
+
+</a>
+<h2 class="text-3xl font-bold mb-8 text-center">
+Create Quiz – {{ course.title }}
+</h2>
+
+<form method="post" class="space-y-6">
+
+{% csrf_token %}
+
+<div>
+<label class="text-gray-400 text-sm">
+Quiz Title
+</label>
+
+{{ form.title }}
+
+</div>
+<div class="mb-6">
+
+<label class="block mb-2 font-semibold">
+Required Lessons
+</label>
+
+{{ form.required_lessons }}
+
+<p class="text-gray-400 text-sm mt-1">
+Select lessons students must complete before this quiz.
+</p>
+
+</div>
+<div>
+<label class="text-gray-400 text-sm">
+Number of Questions
+</label>
+
+{{ form.total_questions }}
+
+</div>
+
+<div>
+<label class="text-gray-400 text-sm">
+Time Limit (minutes)
+</label>
+
+{{ form.time_limit }}
+
+</div>
+
+<div>
+<label class="text-gray-400 text-sm">
+Attempts Allowed
+</label>
+
+{{ form.attempts_allowed }}
+
+</div>
+
+<div class="flex items-center gap-2">
+{{ form.is_final }}
+<label>Final Quiz</label>
+</div>
+
+<button
+class="w-full bg-purple-600 py-3 rounded-lg hover:bg-purple-700">
+
+Create Quiz
+
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+<style>
+
+input, select{
+width:100%;
+background:#020617;
+border:1px solid #334155;
+padding:10px;
+border-radius:8px;
+margin-top:4px;
+}
+
+</style>
+
+{% endblock %}

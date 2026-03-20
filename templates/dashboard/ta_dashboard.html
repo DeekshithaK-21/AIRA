@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-5xl mx-auto">
+
+<h2 class="text-3xl font-bold mb-2">TA Dashboard</h2>
+<p class="text-gray-400 mb-10">Welcome {{ user.username }}</p>
+
+<!-- ACTIONS -->
+<div class="grid md:grid-cols-2 gap-6 mb-10">
+<a href="{% url 'ta_issues' %}" class="btn btn-danger text-center">🛠 Issues</a>
+<a href="{% url 'course_list' %}" class="btn btn-primary text-center">💬 Doubts</a>
+</div>
+
+<!-- STATS -->
+<div class="grid md:grid-cols-2 gap-6 mb-10">
+
+<div class="bg-red-500/10 border border-red-500 p-6 rounded-2xl">
+<p class="text-red-400">Pending</p>
+<p class="text-3xl">{{ issues_count }}</p>
+</div>
+
+<div class="bg-green-500/10 border border-green-500 p-6 rounded-2xl">
+<p class="text-green-400">Resolved</p>
+<p class="text-3xl">{{ resolved }}</p>
+</div>
+
+</div>
+
+<!-- CHART -->
+{% if has_data %}
+<div class="bg-slate-900 p-6 rounded-2xl border border-slate-700">
+<div class="h-64">
+<canvas id="taChart"></canvas>
+</div>
+</div>
+
+<script>
+new Chart(document.getElementById('taChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Pending', 'Resolved'],
+        datasets: [{
+            data: [{{ issues_count }}, {{ resolved }}],
+            backgroundColor: ['#ef4444','#22c55e'],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        maintainAspectRatio: false,
+        cutout: '65%'
+    }
+});
+</script>
+
+{% else %}
+<div class="text-center text-gray-400 p-10 border border-slate-700 rounded-xl">
+No issues yet 🎉
+</div>
+{% endif %}
+
+{% endblock %}

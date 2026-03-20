@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% load custom_filters %}
+
+{% block content %}
+
+<div class="max-w-5xl mx-auto">
+
+<a href="{% url 'course_list' %}" class="back-btn mb-6">
+⬅ Back to Courses
+</a>
+
+<h2 class="text-4xl font-bold mb-4">
+{{ course.title }}
+</h2>
+
+<p class="text-gray-400 mb-8">
+{{ course.description }}
+</p>
+<!-- ================= TA SECTION ================= -->
+{% if request.user == course.tutor %}
+
+<div class="mb-8 bg-slate-900 border border-slate-800 p-5 rounded-xl">
+
+<h3 class="text-lg font-semibold mb-3">
+👨‍🏫 Teaching Assistants
+</h3>
+
+{% if tas %}
+
+<div class="space-y-3">
+
+{% for ta in tas %}
+
+<div class="flex justify-between items-center bg-slate-800 p-3 rounded-lg">
+
+<div>
+<p class="font-medium">{{ ta.username }}</p>
+
+{% if ta.email %}
+<p class="text-sm text-gray-400">{{ ta.email }}</p>
+{% endif %}
+</div>
+
+<span class="text-green-400 text-sm">Assigned</span>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% else %}
+
+<p class="text-gray-400">
+No TAs assigned to this course yet.
+</p>
+
+{% endif %}
+
+</div>
+
+{% endif %}
+<!-- ================= ENROLL ================= -->
+{% if request.user.role == "student" %}
+
+    {% if not is_enrolled %}
+        <div class="mb-6 p-4 bg-yellow-500/10 border border-yellow-500 rounded-lg">
+            <p class="text-yellow-400 mb-3 font-semibold">
+                ⚠ You need to enroll to access this course
+            </p>
+
+            <a href="{% url 'enroll_course' course.id %}"
+               class="bg-indigo-600 px-6 py-2 rounded-lg hover:bg-indigo-700">
+               Enroll Now
+            </a>
+        </div>
+    {% else %}
+        <p class="text-green-400 font-semibold mb-4">✅ You are enrolled</p>
+    {% endif %}
+
+{% endif %}
+
+<!-- ================= PROGRESS ================= -->
+{% if user.role == "student" and is_enrolled %}
+
+<h3 class="text-lg font-semibold mt-6 mb-2">
+Course Progress
+</h3>
+
+<div class="w-full bg-slate-800 rounded-full h-3">
+    <div class="bg-green-500 h-3 rounded-full"
+         style="width: {{ progress_percent }}%">
+    </div>
+</div>
+
+<p class="text-sm text-gray-400 mt-1">
+{{ completed_count }} / {{ total_lessons }} lessons completed ({{ progress_percent }}%)
+</p>
+
+{% endif %}
+
+<hr class="border-slate-700 mb-8">
+
+<!-- ================= LESSONS ================= -->
+<div class="flex justify-between items-center mb-6">
+<h3 class="text-2xl font-semibold">Lessons</h3>
+
+<!-- ✅ TUTOR CONTROL -->
+{% if request.user == course.tutor %}
+    
+    {% if lessons|length < course.num_lessons %}
+        <a href="{% url 'add_lesson' course.id %}"
+           class="bg-green-600 px-4 py-2 rounded-lg hover:bg-green-700">
+           + Add Lesson
+        </a>
+    {% else %}
+        <span class="text-red-400 text-sm">
+            Limit Reached ({{ course.num_lessons }})
+        </span>
+    {% endif %}
+
+{% endif %}
+</div>
+
+{% if request.user.role != "student" or is_enrolled %}
+
+<div class="space-y-4">
+
+{% for lesson in lessons %}
+
+<div class="bg-slate-900 border border-slate-800 p-5 rounded-xl flex justify-between items-center">
+
+<div>
+<h4 class="font-semibold text-lg">
+Lesson {{ forloop.counter }}: {{ lesson.title }}
+
+{% if lesson.id in completed_lessons %}
+<span class="text-green-500 ml-2">✔</span>
+{% endif %}
+</h4>
+
+<p class="text-gray-400 text-sm">
+Duration: {{ lesson.duration }} minutes
+</p>
+</div>
+
+<div class="flex gap-3">
+
+<a href="{% url 'lesson_detail' lesson.id %}"
+class="bg-indigo-600 px-4 py-2 rounded-lg hover:bg-indigo-700">
+Open
+</a>
+
+<!-- ✅ EDIT ONLY FOR TUTOR -->
+{% if request.user == course.tutor %}
+<a href="{% url 'edit_lesson' lesson.id %}"
+class="bg-yellow-500 px-3 py-2 rounded hover:bg-yellow-600">
+Edit
+</a>
+{% endif %}
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="p-6 bg-slate-900 border border-slate-700 rounded-xl text-center">
+<p class="text-gray-400">🔒 Enroll to unlock lessons</p>
+</div>
+
+{% endif %}
+
+<hr class="border-slate-700 my-10">
+
+<!-- ================= QUIZZES ================= -->
+<div class="flex justify-between items-center mb-6">
+<h3 class="text-2xl font-semibold">Quizzes</h3>
+
+<!-- ✅ TUTOR CREATE QUIZ -->
+{% if request.user == course.tutor %}
+<a href="{% url 'create_quiz' course.id %}"
+class="bg-green-600 px-4 py-2 rounded-lg hover:bg-green-700">
++ Create Quiz
+</a>
+{% endif %}
+</div>
+
+{% if request.user.role != "student" or is_enrolled %}
+
+<div class="space-y-4">
+
+{% for quiz in quizzes %}
+
+<div class="bg-slate-900 border border-slate-800 p-5 rounded-xl flex justify-between items-center">
+
+<div>
+<strong>{{ quiz.title }}</strong>
+
+{% if user.role == "student" %}
+    {% if quiz_scores|get_item:quiz.id != None %}
+        <span class="ml-3 bg-indigo-500/20 text-indigo-400 px-2 py-1 rounded text-sm">
+            Score: {{ quiz_scores|get_item:quiz.id }}
+        </span>
+    {% endif %}
+{% endif %}
+
+{% if quiz.is_final %}
+<span class="text-red-500 ml-2">(Final Quiz)</span>
+{% endif %}
+</div>
+
+<div class="flex gap-3">
+
+{% if user.role == "student" %}
+<a href="{% url 'start_quiz' quiz.id %}"
+class="bg-indigo-600 px-4 py-2 rounded">
+Start Quiz
+</a>
+{% endif %}
+
+{% if request.user == course.tutor %}
+
+<!-- VIEW -->
+<a href="{% url 'view_quiz' quiz.id %}"
+class="bg-blue-500 px-3 py-2 rounded hover:bg-blue-600">
+View
+</a>
+
+<!-- EDIT (GO TO QUESTION LIST) -->
+<a href="{% url 'add_question' quiz.id %}"
+class="bg-yellow-500 px-3 py-2 rounded hover:bg-yellow-600">
+Edit
+</a>
+
+{% endif %}
+
+</div>
+</div>
+
+{% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="p-6 bg-slate-900 border border-slate-700 rounded-xl text-center">
+<p class="text-gray-400">🔒 Enroll to access quizzes</p>
+</div>
+
+{% endif %}
+
+</div>
+
+{% endblock %}

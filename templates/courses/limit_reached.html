@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="max-w-xl mx-auto text-center mt-20">
+
+<h2 class="text-3xl font-bold mb-4">
+Lesson Limit Reached
+</h2>
+
+<p class="text-gray-400 mb-6">
+You have already added the maximum number of lessons for this course.
+</p>
+
+<a
+href="{% url 'course_detail' course.id %}"
+class="bg-indigo-600 px-6 py-3 rounded-lg hover:bg-indigo-700">
+
+Back to Course
+
+</a>
+
+</div>
+
+{% endblock %}

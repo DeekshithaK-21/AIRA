@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="max-w-5xl mx-auto">
+
+<h2 class="text-3xl font-bold mb-4">
+{{ quiz.title }}
+</h2>
+
+<div class="flex justify-between mb-6">
+
+<div class="text-gray-400">
+Total Questions: {{ questions|length }}
+</div>
+
+<div class="text-red-400 font-semibold">
+Time Left: <span id="timer"></span>
+</div>
+
+</div>
+
+
+<!-- QUESTION NAVIGATION -->
+
+<div class="flex flex-wrap gap-2 mb-8">
+
+{% for q in questions %}
+
+<a id="nav{{ forloop.counter }}"
+href="#q{{ forloop.counter }}"
+class="px-3 py-1 bg-slate-800 rounded hover:bg-indigo-600">
+
+{{ forloop.counter }}
+
+</a>
+
+{% endfor %}
+
+</div>
+
+
+<form id="quizForm" method="post" action="{% url 'submit_quiz' attempt.id %}">
+
+{% csrf_token %}
+
+{% for q in questions %}
+
+<div id="q{{ forloop.counter }}"
+class="bg-slate-900 border border-slate-800 p-6 rounded-xl mb-6">
+
+<p class="font-semibold mb-4">
+
+{{ forloop.counter }}. {{ q.question.text }}
+
+</p>
+
+<div class="space-y-2">
+
+<label class="option block">
+<input type="radio"
+name="question_{{ q.question.id }}"
+value="1"
+onclick="markAnswered({{ forloop.counter }}, this)">
+{{ q.question.option1 }}
+</label>
+
+<label class="option block">
+<input type="radio"
+name="question_{{ q.question.id }}"
+value="2"
+onclick="markAnswered({{ forloop.counter }}, this)">
+{{ q.question.option2 }}
+</label>
+
+<label class="option block">
+<input type="radio"
+name="question_{{ q.question.id }}"
+value="3"
+onclick="markAnswered({{ forloop.counter }}, this)">
+{{ q.question.option3 }}
+</label>
+
+<label class="option block">
+<input type="radio"
+name="question_{{ q.question.id }}"
+value="4"
+onclick="markAnswered({{ forloop.counter }}, this)">
+{{ q.question.option4 }}
+</label>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+<div class="flex gap-4">
+
+<button
+type="submit"
+class="bg-green-600 px-6 py-2 rounded hover:bg-green-700">
+
+Submit Quiz
+
+</button>
+
+<button
+type="button"
+onclick="resetAnswers()"
+class="bg-red-600 px-6 py-2 rounded hover:bg-red-700">
+
+Reset
+
+</button>
+
+</div>
+
+</form>
+
+</div>
+
+
+<style>
+
+.option{
+padding:8px;
+border-radius:6px;
+cursor:pointer;
+}
+
+.selected{
+background:#16a34a;
+}
+
+</style>
+
+
+<script>
+
+let timeLeft = {{ quiz.time_limit }} * 60;
+
+function updateTimer(){
+
+let minutes = Math.floor(timeLeft/60);
+let seconds = timeLeft%60;
+
+document.getElementById("timer").innerHTML =
+minutes + ":" + (seconds<10?"0":"") + seconds;
+
+if(timeLeft <= 0){
+alert("Time is up!");
+document.getElementById("quizForm").submit();
+}
+
+timeLeft--;
+
+}
+
+setInterval(updateTimer,1000);
+
+
+function markAnswered(num,element){
+
+document.getElementById("nav"+num).style.background="#16a34a";
+
+let options = element.closest(".option").parentElement.querySelectorAll(".option");
+
+options.forEach(o=>o.classList.remove("selected"));
+
+element.parentElement.classList.add("selected");
+
+}
+
+
+function resetAnswers(){
+
+if(!confirm("Reset answers?")) return;
+
+let radios=document.querySelectorAll("input[type=radio]");
+radios.forEach(r=>r.checked=false);
+
+let nav=document.querySelectorAll("[id^='nav']");
+nav.forEach(n=>n.style.background="#1e293b");
+
+let opts=document.querySelectorAll(".option");
+opts.forEach(o=>o.classList.remove("selected"));
+
+}
+
+</script>
+
+{% endblock %}

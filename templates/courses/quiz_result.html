@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="max-w-5xl mx-auto">
+
+<h2 class="text-3xl font-bold mb-6">
+Quiz Result
+</h2>
+
+<div class="bg-slate-900 border border-slate-800 p-6 rounded-xl mb-8">
+
+<p class="text-lg">
+Score:
+<span class="text-green-400 font-semibold">
+{{ attempt.score }}
+</span>
+</p>
+
+</div>
+
+<div class="space-y-6">
+
+{% for ans in answers %}
+
+<div class="bg-slate-900 border border-slate-800 p-6 rounded-xl">
+
+<p class="font-semibold mb-3">
+{{ forloop.counter }}. {{ ans.question.text }}
+</p>
+
+<p>Your Answer: Option {{ ans.selected_option }}</p>
+
+{% if ans.is_correct %}
+<p class="text-green-400 mt-2">
+✔ Correct
+</p>
+{% else %}
+<p class="text-red-400 mt-2">
+✘ Wrong
+</p>
+
+<p class="text-gray-400 mt-1">
+Correct Answer: Option {{ ans.question.correct_option }}
+</p>
+
+<!-- 🔥 Raise Issue Button -->
+<form method="POST"
+action="{% url 'raise_issue' attempt.id ans.question.id %}">
+{% csrf_token %}
+
+<textarea name="issue_text"
+required
+placeholder="Describe the issue..."
+class="w-full mt-3 p-2 rounded bg-slate-800 border border-slate-700"></textarea>
+
+<button type="submit"
+class="mt-2 bg-yellow-500 px-3 py-1 rounded hover:bg-yellow-600">
+Report Issue
+</button>
+
+</form>
+{% endif %}
+
+</div>
+
+{% endfor %}
+
+</div>
+
+<div class="mt-8">
+
+<a href="{% url 'course_detail' attempt.quiz.course.id %}"
+class="bg-indigo-600 px-4 py-2 rounded-lg hover:bg-indigo-700">
+
+Back to Course
+
+</a>
+
+</div>
+
+</div>
+
+{% endblock %}

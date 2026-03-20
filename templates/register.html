@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="flex justify-center py-12">
+
+<div class="w-full max-w-3xl bg-slate-900 border border-slate-800 p-10 rounded-2xl shadow-xl">
+
+<h2 class="text-3xl font-bold mb-8 text-center">
+Create your AIRA account
+</h2>
+
+<form method="POST" class="space-y-6">
+{% csrf_token %}
+
+<!-- ROLE SELECTION -->
+
+<div>
+
+<label class="block text-sm text-gray-400 mb-3">
+Select Role
+</label>
+
+<div class="grid grid-cols-3 gap-4">
+
+<label class="role-card">
+<input type="radio" name="role" value="student" onclick="showFields('student')" required>
+<span>Student</span>
+</label>
+
+<label class="role-card">
+<input type="radio" name="role" value="tutor" onclick="showFields('tutor')">
+<span>Tutor</span>
+</label>
+
+<label class="role-card">
+<input type="radio" name="role" value="ta" onclick="showFields('ta')">
+<span>TA</span>
+</label>
+
+</div>
+
+</div>
+
+
+<!-- BASIC DETAILS -->
+
+<div class="grid grid-cols-2 gap-6">
+
+<div>
+<label class="text-sm text-gray-400">Full Name</label>
+{{ form.full_name }}
+</div>
+
+<div>
+<label class="text-sm text-gray-400">Username</label>
+{{ form.username }}
+</div>
+
+<div>
+<label class="text-sm text-gray-400">Email</label>
+{{ form.email }}
+</div>
+
+<div>
+<label class="text-sm text-gray-400">Password</label>
+{{ form.password }}
+</div>
+
+</div>
+
+
+<!-- STUDENT FIELDS -->
+
+<div id="student_fields" class="hidden pt-4 border-t border-slate-800">
+
+<h3 class="text-xl font-semibold mb-4">
+Student Details
+</h3>
+
+<div class="grid grid-cols-2 gap-6">
+
+<div>
+<label class="text-sm text-gray-400">Grade</label>
+{{ form.grade }}
+</div>
+
+<div>
+<label class="text-sm text-gray-400">School Name</label>
+{{ form.school_name }}
+</div>
+
+<div>
+<label class="text-sm text-gray-400">Parent Name</label>
+{{ form.parent_name }}
+</div>
+
+<div>
+<label class="text-sm text-gray-400">Parent Phone</label>
+{{ form.parent_phone }}
+</div>
+
+</div>
+
+</div>
+
+
+<!-- TUTOR FIELDS -->
+
+<div id="tutor_fields" class="hidden pt-4 border-t border-slate-800">
+
+<h3 class="text-xl font-semibold mb-4">
+Tutor Details
+</h3>
+
+<div class="grid grid-cols-2 gap-6">
+
+<div>
+<label class="text-sm text-gray-400">Qualification</label>
+{{ form.qualification }}
+</div>
+
+<div>
+<label class="text-sm text-gray-400">Experience</label>
+{{ form.experience }}
+</div>
+
+
+</div>
+
+</div>
+
+
+<!-- TA FIELDS -->
+
+<div id="ta_fields" class="hidden pt-4 border-t border-slate-800">
+
+<h3 class="text-xl font-semibold mb-4">
+TA Details
+</h3>
+
+<div class="grid grid-cols-2 gap-6">
+
+<div>
+<label class="text-sm text-gray-400">Degree</label>
+{{ form.degree }}
+</div>
+
+<div>
+<label class="text-sm text-gray-400">Availability Hours</label>
+{{ form.availability_hours }}
+</div>
+
+</div>
+
+</div>
+
+<div id="subjects_field" class="hidden pt-4">
+
+<div class="col-span-2">
+<label class="text-sm text-gray-400">Subjects</label>
+{{ form.subjects }}
+</div>
+
+</div>
+<!-- REGISTER BUTTON -->
+
+<div class="pt-6">
+
+<button
+class="w-full bg-indigo-600 py-3 rounded-lg text-lg hover:bg-indigo-700">
+
+Create Account
+
+</button>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+
+<style>
+
+input{
+width:100%;
+background:#020617;
+border:1px solid #334155;
+padding:10px;
+border-radius:8px;
+margin-top:4px;
+}
+
+.role-card{
+background:#020617;
+border:1px solid #334155;
+padding:18px;
+border-radius:12px;
+display:flex;
+align-items:center;
+gap:10px;
+cursor:pointer;
+}
+
+.role-card:hover{
+border-color:#6366f1;
+}
+
+</style>
+
+<script>
+
+function showFields(role){
+
+document.getElementById("student_fields").classList.add("hidden");
+document.getElementById("tutor_fields").classList.add("hidden");
+document.getElementById("ta_fields").classList.add("hidden");
+document.getElementById("subjects_field").classList.add("hidden");
+
+if(role === "student"){
+document.getElementById("student_fields").classList.remove("hidden");
+}
+
+if(role === "tutor"){
+document.getElementById("tutor_fields").classList.remove("hidden");
+document.getElementById("subjects_field").classList.remove("hidden");
+}
+
+if(role === "ta"){
+document.getElementById("ta_fields").classList.remove("hidden");
+document.getElementById("subjects_field").classList.remove("hidden");
+}
+
+}
+
+</script>
+
+{% endblock %}

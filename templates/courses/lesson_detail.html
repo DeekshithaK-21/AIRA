@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<div class="max-w-5xl mx-auto">
+<a
+href="{% url 'course_detail' lesson.course.id %}"
+class="back-btn mb-6">
+
+⬅ Back to Course
+
+</a>
+<h2 class="text-3xl font-bold mb-6">
+{{ lesson.title }}
+</h2>
+
+<div class="bg-slate-900 border border-slate-800 p-6 rounded-xl mb-8">
+
+{% if lesson.text_content %}
+
+<div class="prose max-w-none text-gray-300">
+{{ lesson.text_content }}
+</div>
+
+{% endif %}
+
+{% if lesson.pdf_file %}
+
+<div class="bg-black p-4 rounded-lg mt-6">
+
+<div class="flex justify-between mb-4">
+
+<button id="prev"
+class="bg-slate-700 px-4 py-1 rounded hover:bg-slate-600">
+Prev </button>
+
+<div>
+Page <span id="page_num"></span> / <span id="page_count"></span>
+</div>
+
+<button id="next"
+class="bg-slate-700 px-4 py-1 rounded hover:bg-slate-600">
+Next </button>
+
+</div>
+
+<canvas id="pdf-render" class="border border-slate-700 rounded w-full"></canvas>
+
+</div>
+
+<a
+href="{{ lesson.pdf_file.url }}"
+class="bg-green-600 px-4 py-2 rounded inline-block mt-4 hover:bg-green-700">
+Download PDF </a>
+
+{% else %}
+
+<p class="text-gray-500 mt-4">
+No PDF available for this lesson.
+</p>
+
+{% endif %}
+
+</div>
+
+<div class="flex justify-between">
+
+{% if prev_lesson %} <a
+href="{% url 'lesson_detail' prev_lesson.id %}"
+class="bg-slate-700 px-4 py-2 rounded hover:bg-slate-600">
+⬅ Previous Lesson </a>
+{% endif %}
+
+{% if next_lesson %} <a
+href="{% url 'lesson_detail' next_lesson.id %}"
+class="bg-indigo-600 px-4 py-2 rounded hover:bg-indigo-700">
+Next Lesson ➜ </a>
+{% endif %}
+
+</div>
+
+</div>
+
+{% if lesson.pdf_file %}
+
+<script>
+
+const url = "{{ lesson.pdf_file.url }}";
+
+let pdfDoc=null,
+pageNum=1,
+pageRendering=false,
+pageNumPending=null,
+scale=1.5,
+canvas=document.getElementById("pdf-render"),
+ctx=canvas.getContext("2d");
+
+function renderPage(num){
+
+pageRendering=true;
+
+pdfDoc.getPage(num).then(function(page){
+
+const viewport=page.getViewport({scale:scale});
+canvas.height=viewport.height;
+canvas.width=viewport.width;
+
+const renderContext={
+canvasContext:ctx,
+viewport:viewport
+};
+
+page.render(renderContext).promise.then(function(){
+
+pageRendering=false;
+
+if(pageNumPending!==null){
+renderPage(pageNumPending);
+pageNumPending=null;
+}
+
+});
+
+document.getElementById("page_num").textContent=num;
+
+});
+
+}
+
+function queueRenderPage(num){
+if(pageRendering){
+pageNumPending=num;
+}else{
+renderPage(num);
+}
+}
+
+function onPrevPage(){
+if(pageNum<=1)return;
+pageNum--;
+queueRenderPage(pageNum);
+}
+
+function onNextPage(){
+if(pageNum>=pdfDoc.numPages)return;
+pageNum++;
+queueRenderPage(pageNum);
+}
+
+document.getElementById("prev").addEventListener("click",onPrevPage);
+document.getElementById("next").addEventListener("click",onNextPage);
+
+pdfjsLib.getDocument(url).promise.then(function(pdfDoc_){
+
+pdfDoc=pdfDoc_;
+document.getElementById("page_count").textContent=pdfDoc.numPages;
+
+renderPage(pageNum);
+
+});
+
+</script>
+
+{% endif %}
+<div class="mt-10 bg-slate-900 p-6 rounded-xl border border-slate-800">
+
+<h3 class="text-xl font-semibold mb-4">💬 Doubts</h3>
+
+<!-- STUDENT ASK DOUBT -->
+{% if user.role == "student" %}
+<form method="POST" action="{% url 'add_doubt' lesson.id %}">
+    {% csrf_token %}
+
+    <textarea name="question"
+        placeholder="Ask your doubt..."
+        class="w-full p-3 rounded-lg bg-slate-800 border border-slate-700"></textarea>
+
+    <button class="mt-3 bg-indigo-600 px-4 py-2 rounded-lg hover:bg-indigo-700">
+        Ask Doubt
+    </button>
+</form>
+{% endif %}
+
+<!-- DOUBT LIST -->
+<div class="mt-6 space-y-4">
+
+{% for doubt in doubts %}
+
+<div class="bg-slate-800 p-4 rounded-lg">
+
+<p class="text-sm text-gray-400">
+{{ doubt.student }} • {{ doubt.created_at|date:"M d, H:i" }}
+</p>
+
+<p class="mt-1">{{ doubt.question }}</p>
+
+{% if doubt.answer %}
+
+<p class="mt-3 text-green-400">
+✔ {{ doubt.answer }}
+</p>
+
+{% else %}
+
+<p class="mt-2 text-yellow-400 text-sm">
+⏳ Waiting for TA
+</p>
+
+{% if user.role == "ta" %}
+<form method="POST" action="{% url 'answer_doubt' doubt.id %}">
+    {% csrf_token %}
+    <input name="answer"
+        placeholder="Write answer..."
+        class="w-full mt-2 p-2 rounded bg-slate-700">
+
+    <button class="mt-2 bg-green-600 px-3 py-1 rounded">
+        Answer
+    </button>
+</form>
+{% endif %}
+
+{% endif %}
+
+</div>
+
+{% empty %}
+<p class="text-gray-400">No doubts yet.</p>
+{% endfor %}
+
+</div>
+
+</div>
+{% endblock %}

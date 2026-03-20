@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-6xl mx-auto">
+
+<!-- HEADER -->
+<h2 class="text-3xl font-bold mb-2">Student Dashboard</h2>
+<p class="text-gray-400 mb-8">Welcome {{ user.username }}</p>
+
+<!-- ================= GLOBAL OVERVIEW ================= -->
+<div class="grid md:grid-cols-3 gap-6 mb-10">
+
+<!-- Total Courses -->
+<div class="bg-slate-900 border border-slate-800 p-6 rounded-xl">
+<p class="text-gray-400">Total Courses</p>
+<p class="text-2xl font-bold text-indigo-400">{{ total_courses }}</p>
+</div>
+
+<!-- Lessons -->
+<div class="bg-slate-900 border border-slate-800 p-6 rounded-xl">
+<p class="text-gray-400">Lessons Progress</p>
+<p class="text-2xl font-bold text-green-400">
+{{ completed_lessons }} / {{ total_lessons }}
+</p>
+</div>
+
+<!-- Avg Score -->
+<div class="bg-slate-900 border border-slate-800 p-6 rounded-xl">
+<p class="text-gray-400">Overall Avg Score</p>
+<p class="text-2xl font-bold text-indigo-400">{{ avg_score }}%</p>
+</div>
+
+</div>
+
+<!-- ================= GLOBAL CHART ================= -->
+<div class="bg-slate-900 p-6 rounded-2xl border border-slate-700 mb-12">
+<div class="h-64">
+<canvas id="progressChart"></canvas>
+</div>
+</div>
+
+<script>
+new Chart(document.getElementById('progressChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Completed', 'Remaining'],
+        datasets: [{
+            data: [{{ completed_lessons }}, {{ remaining_lessons }}],
+            backgroundColor: ['#22c55e', '#ef4444'], // green & red
+            borderWidth: 0
+        }]
+    },
+    options: {
+        maintainAspectRatio: false,
+        cutout: '70%',
+        plugins: {
+            legend: {
+                labels: { color: '#cbd5f5' }
+            }
+        }
+    }
+});
+</script>
+
+<!-- ================= ACTIONS ================= -->
+<div class="grid md:grid-cols-2 gap-6 mb-12">
+
+<a href="{% url 'course_list' %}"
+class="card text-center border border-indigo-500">
+<h3 class="text-xl font-semibold mb-2">📚 Browse Courses</h3>
+<p class="text-gray-400">Start learning new topics</p>
+</a>
+
+<a href="{% url 'course_list' %}"
+class="card text-center border border-green-500">
+<h3 class="text-xl font-semibold mb-2">▶ Continue Learning</h3>
+<p class="text-gray-400">Resume your progress</p>
+</a>
+
+</div>
+
+<!-- ================= PER COURSE ================= -->
+<h3 class="text-xl font-semibold mb-6">Your Course Progress</h3>
+
+{% if course_progress %}
+<div class="space-y-6">
+
+{% for item in course_progress %}
+<div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+
+<!-- TOP ROW -->
+<div class="flex justify-between items-center mb-3">
+
+<p class="font-semibold text-lg">
+{{ item.course.title }}
+</p>
+
+<span class="bg-indigo-500/20 text-indigo-400 px-3 py-1 rounded-lg text-sm font-semibold">
+{{ item.avg_score }}%
+</span>
+
+</div>
+
+<!-- PROGRESS BAR -->
+<div class="w-full bg-slate-800 rounded-full h-3 mb-3">
+    <div class="bg-gradient-to-r from-green-400 to-emerald-500 h-3 rounded-full"
+         style="width: {{ item.lesson_percent }}%">
+    </div>
+</div>
+
+<!-- DETAILS -->
+<div class="flex justify-between text-sm text-gray-400">
+
+<span>
+{{ item.completed }} / {{ item.total }} lessons completed
+</span>
+
+<span class="text-green-400 font-semibold">
+{{ item.lesson_percent }}%
+</span>
+
+</div>
+
+</div>
+{% endfor %}
+
+</div>
+
+{% else %}
+<p class="text-gray-400">No progress yet. Start a course 🚀</p>
+{% endif %}
+
+</div>
+
+{% endblock %}

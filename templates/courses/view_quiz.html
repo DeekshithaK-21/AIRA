@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="max-w-4xl mx-auto">
+
+<h2 class="text-2xl font-bold mb-6">
+View Quiz – {{ quiz.title }}
+</h2>
+
+<div class="space-y-6">
+
+{% for q in questions %}
+
+<div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+
+<p class="font-semibold mb-3">
+{{ forloop.counter }}. {{ q.question.text }}
+</p>
+
+<p>A. {{ q.question.option1 }}</p>
+<p>B. {{ q.question.option2 }}</p>
+<p>C. {{ q.question.option3 }}</p>
+<p>D. {{ q.question.option4 }}</p>
+
+<p class="text-green-400 mt-2">
+✔ Correct: Option {{ q.question.correct_option }}
+</p>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="max-w-3xl mx-auto">
+
+<!-- HEADER -->
+<div class="flex justify-between items-center mb-6">
+
+<h2 class="text-3xl font-bold">
+Edit Question
+</h2>
+
+<a href="{% url 'add_question' question.quizquestion_set.first.quiz.id %}"
+class="bg-slate-700 px-4 py-2 rounded-lg hover:bg-slate-600">
+⬅ Back
+</a>
+
+</div>
+
+<!-- CARD -->
+<div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl shadow-lg">
+
+<form method="POST">
+
+{% csrf_token %}
+
+<!-- QUESTION -->
+<div class="mb-4">
+<label class="block text-sm mb-2">Question</label>
+{{ form.text }}
+</div>
+
+<!-- OPTIONS -->
+<div class="grid grid-cols-2 gap-4">
+
+<div>
+<label class="block text-sm mb-2">Option 1</label>
+{{ form.option1 }}
+</div>
+
+<div>
+<label class="block text-sm mb-2">Option 2</label>
+{{ form.option2 }}
+</div>
+
+<div>
+<label class="block text-sm mb-2">Option 3</label>
+{{ form.option3 }}
+</div>
+
+<div>
+<label class="block text-sm mb-2">Option 4</label>
+{{ form.option4 }}
+</div>
+
+</div>
+
+<!-- CORRECT OPTION -->
+<div class="mt-4">
+<label class="block text-sm mb-2">Correct Option</label>
+{{ form.correct_option }}
+</div>
+
+<!-- MARKS + DIFFICULTY -->
+<div class="grid grid-cols-2 gap-4 mt-4">
+
+<div>
+<label class="block text-sm mb-2">Marks</label>
+{{ form.marks }}
+</div>
+
+<div>
+<label class="block text-sm mb-2">Difficulty</label>
+{{ form.difficulty }}
+</div>
+
+</div>
+
+<!-- EXPLANATION -->
+<div class="mt-4">
+<label class="block text-sm mb-2">Explanation</label>
+{{ form.explanation }}
+</div>
+
+<!-- BUTTONS -->
+<div class="flex gap-4 mt-6">
+
+<button type="submit"
+class="w-full bg-yellow-500 hover:bg-yellow-600 py-3 rounded-lg font-semibold">
+Update Question
+</button>
+
+<a href="{% url 'add_question' question.quizquestion_set.first.quiz.id %}"
+class="w-full text-center bg-gray-700 hover:bg-gray-600 py-3 rounded-lg">
+Cancel
+</a>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+<style>
+input, textarea, select{
+width:100%;
+background:#020617;
+border:1px solid #334155;
+padding:10px;
+border-radius:8px;
+margin-top:4px;
+}
+</style>
+
+{% endblock %}

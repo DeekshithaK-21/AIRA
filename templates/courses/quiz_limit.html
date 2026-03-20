@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="flex justify-center items-center min-h-[60vh]">
+
+<div class="max-w-lg text-center bg-slate-900 border border-slate-800 p-10 rounded-2xl">
+
+<h2 class="text-3xl font-bold text-red-400 mb-4">
+Attempt Limit Reached
+</h2>
+
+<p class="text-gray-400 mb-4">
+You have already attempted this quiz
+<strong>{{ attempts }}</strong> time(s).
+</p>
+
+<p class="text-gray-400 mb-8">
+Maximum allowed attempts:
+<strong>{{ quiz.attempts_allowed }}</strong>
+</p>
+
+<a
+href="{% url 'course_detail' quiz.course.id %}"
+class="bg-indigo-600 px-6 py-2 rounded-lg hover:bg-indigo-700">
+
+Back to Course
+
+</a>
+
+</div>
+
+</div>
+
+{% endblock %}
